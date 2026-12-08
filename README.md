@@ -1,75 +1,107 @@
 # RANGKI — Asisten Keuangan Pribadi Berbasis Telegram
 
-RANGKI adalah asisten keuangan pribadi cerdas berbasis Telegram yang dikembangkan menggunakan workflow **n8n**, kecerdasan buatan **Gemini**, dan database **Neon PostgreSQL**. RANGKI dirancang untuk membantu pengguna mencatat pemasukan, pengeluaran, transfer saldo, serta memantau kondisi keuangan secara natural menggunakan bahasa sehari-hari, pesan suara, maupun foto struk.
+RANGKI adalah asisten keuangan pribadi cerdas berbasis Telegram yang dikembangkan menggunakan workflow **n8n**, kecerdasan buatan **Gemini**, dan database **Neon PostgreSQL**. RANGKI dirancang khusus untuk membantu mahasiswa dan pengguna umum mencatat pemasukan, pengeluaran, transfer saldo, serta memantau kondisi keuangan secara natural menggunakan bahasa sehari-hari, pesan suara, maupun foto struk.
 
 ---
 
-## 🚀 Fitur Utama
+## 🤖 Coba Demo Langsung ke Bot Telegram
 
-1. **Pencatatan Natural & Multi-Modal:** Catat transaksi via teks bebas, suara (Voice-to-Text), atau foto struk (OCR).
-2. **Multi-Account & Multi-Wallet:** Kelola berbagai sumber dana (Cash, Bank, E-Wallet) secara terpisah.
-3. **Transfer Antar-Akun:** Pencatatan perpindahan dana internal tanpa merusak total saldo keseluruhan.
-4. **Laporan & Ringkasan Keuangan:** Pantau arus kas harian, mingguan, bulanan, dan filter kategori.
-5. **Manajemen CRUD Transaksi:** Cari, ubah, dan hapus transaksi (soft delete) dengan aman menggunakan konfirmasi interaktif.
+Anda dapat berinteraksi langsung dan mencoba seluruh fitur RANGKI melalui bot Telegram resmi:
+👉 **[@rangki_bot](https://t.me/rangki_bot)**
+
+### Langkah Awal Berinteraksi:
+1. Buka link **[@rangki_bot](https://t.me/rangki_bot)** di Telegram atau cari `@rangki_bot`.
+2. Kirim perintah `/start` atau klik tombol **Mulai**.
+3. Ikuti proses *onboarding* singkat untuk membuat sumber saldo pertama Anda (misalnya: Cash, Bank BCA, atau E-Wallet GoPay).
+4. Setelah akun siap, menu utama interaktif (*Reply Keyboard*) akan muncul dan RANGKI siap mencatat keuangan Anda!
 
 ---
 
-## 🛠️ Arsitektur & Workflow n8n
+## 🚀 Fitur Utama & Contoh Interaksi Bot
 
-Sistem berjalan melalui orkestrasi di **n8n**:
-- **Telegram Trigger:** Menerima pesan teks, foto, voice note, atau *callback query* dari tombol interaktif.
-- **Input Normalization & User Resolution:** Memastikan identitas user (`user_id` & `telegram_chat_id`) terisolasi dengan aman.
-- **AI Intent Classifier (Gemini):** Menganalisis maksud pesan (CREATE, READ, UPDATE, DELETE, TRANSFER, BALANCE, dll).
-- **Database Operations (PostgreSQL):** Mengeksekusi query dan view terpusat untuk integritas saldo.
+RANGKI mengandalkan AI untuk memahami bahasa sehari-hari. Berikut adalah contoh perintah yang bisa Anda ketik atau kirimkan ke `@rangki_bot`:
+
+### 1. Pencatatan Transaksi Multi-Modal (Teks, Suara, & Foto)
+- **Teks Bebas / Bahasa Sehari-hari:**
+  - *"Beli nasi goreng di kantin 15 ribu"* (Dicatat sebagai Pengeluaran)
+  - *"Dapat uang kiriman bulanan dari orang tua 1 juta"* (Dicatat sebagai Pemasukan)
+  - *"Bayar kos 750rb pakai BCA"*
+- **Pesan Suara (Voice Note):**
+  - Kirim *voice note* suara Anda menyebutkan transaksi, RANGKI akan mentranskripsi dan mencatatnya otomatis.
+- **Foto Struk / Nota (OCR):**
+  - Kirim foto struk belanjaan Anda, RANGKI akan membaca total nominal dan rincian item belanja secara otomatis.
+
+### 2. Cek Saldo & Transfer Antar-Akun
+- **Cek Saldo:** Ketik `"saldo saya"` atau gunakan perintah `/saldo` untuk melihat rincian saldo di setiap dompet/rekening.
+- **Transfer Antar-Akun:** 
+  - *"Transfer 100 ribu dari BCA ke GoPay"* (Memindahkan saldo internal tanpa mempengaruhi total kekayaan bersih).
+
+### 3. Laporan & Riwayat Keuangan
+- **Ringkasan Cepat:** Ketik `"pengeluaran hari ini"`, `"berapa pengeluaran minggu ini?"`
+- **Laporan Lengkap:** Gunakan perintah `/laporan` atau tombol **📊 Laporan Keuangan** untuk melihat ringkasan bulanan kategori dan net cashflow.
+- **Riwayat Transaksi:** Ketik `"riwayat transaksi"` atau `/riwayat`.
+
+### 4. Ubah & Hapus Transaksi (CRUD dengan Konfirmasi)
+- **Ubah Transaksi:** 
+  - *"Ubah transaksi nasi goreng kemarin jadi 20 ribu"*
+  - *"Ganti kategori transaksi pulsa jadi Internet dan komunikasi"*
+- **Hapus Transaksi:**
+  - *"Hapus transaksi nasi goreng terakhir"*
+- *Catatan:* Sebelum data diubah atau dihapus, RANGKI selalu menampilkan tombol konfirmasi interaktif untuk keamanan data.
+
+### 5. Konsultasi Keuangan Pintar & Edukasi
+- Anda juga dapat bertanya seputar finansial kepada RANGKI:
+  - *"Kalau beli sepatu 250 ribu bulan ini budgetku masih aman gak?"*
+  - *"Beri tips hemat ala anak kos"*
+
+---
+
+## 🛠️ Panduan Workflow n8n (`RANGKI.json`)
+
+Workflow n8n RANGKI dirancang secara modular dan terstruktur dalam file [`RANGKI.json`](./RANGKI.json):
+
+1. **Telegram Trigger (`telegramTrigger`)**: Menangkap pesan masuk berupa teks, foto, voice note, atau *callback query* dari tombol interaktif.
+2. **Security & Validation Checks**:
+   - Memastikan interaksi hanya terjadi di *private chat* (`if private`).
+   - Normalisasi data user (`Normalize Telegram User`) dan resolusi database (`Resolve User`).
+   - Validasi kepemilikan akun aktif (*Onboarding Check*).
+3. **Intent Classification & Routing (Gemini AI)**: Menganalisis maksud pesan pengguna (CREATE, READ, UPDATE, DELETE, TRANSFER, BALANCE, REPORT, HELP, dll).
+4. **Database Operations (PostgreSQL)**: Mengeksekusi query dan view terpusat untuk integritas saldo secara *real-time*.
 
 ---
 
 ## 📊 Skema Database & Migrasi (Neon PostgreSQL)
 
-File migrasi lengkap beserta relasi foreign key dan seed data kategori tersedia pada file [`migration.sql`](./migration.sql).
+File migrasi lengkap beserta relasi *foreign key* dan *seed data* kategori tersedia pada file [`migration.sql`](./migration.sql).
 
 ### Daftar Tabel Utama:
-- **`users`**: Menyimpan identitas pengguna Telegram dan preferensi waktu/mata uang.
-- **`financial_profiles`**: Pengaturan profil keuangan global per pengguna.
+- **`users`**: Menyimpan identitas pengguna Telegram dan preferensi waktu/zona.
 - **`financial_accounts`**: Menyimpan sumber saldo (`cash`, `bank`, `e_wallet`) beserta saldo awal.
-- **`categories`**: Daftar kategori transaksi pemasukan dan pengeluaran (lengkap dengan *seed data* icon).
-- **`transactions`**: Tabel utama catatan pemasukan/pengeluaran dengan detail subtotal, pajak, diskon, dan soft delete.
-- **`transaction_items`**: Detail item/barang dari struk belanja.
-- **`account_transfers`**: Catatan perpindahan saldo antar-akun milik pengguna.
-- **`account_balance_adjustments`**: Koreksi penyesuaian selisih saldo aktual.
-- **`pending_transaction_actions`**: Manajemen state untuk konfirmasi dan pilihan tombol interaktif Telegram.
-- **`user_sessions`**: Menyimpan tahapan percakapan interaktif (seperti onboarding).
+- **`categories`**: Daftar kategori transaksi pemasukan dan pengeluaran.
+- **`transactions`**: Tabel utama catatan pemasukan/pengeluaran dengan detail subtotal, pajak, diskon, dan *soft delete*.
+- **`account_transfers`**: Catatan perpindahan saldo antar-akun.
+- **`pending_transaction_actions`**: Manajemen state untuk konfirmasi tombol interaktif Telegram.
+- **`user_sessions`**: Menyimpan tahapan percakapan interaktif (*onboarding* / *wizard*).
 
 ### Database Views:
-- **`v_account_balances`**: View terpusat untuk menghitung saldo akhir akun secara real-time (`Saldo Awal + Total Income - Total Expense + Transfer In - Transfer Out + Adjustments`).
-- **`v_monthly_category_expenses`**: Agregasi pengeluaran bulanan per kategori.
-- **`v_monthly_transaction_summary`**: Ringkasan total pemasukan, pengeluaran, dan net cashflow bulanan.
+- **`v_account_balances`**: View terpusat untuk menghitung saldo akhir akun secara real-time (`Saldo Awal + Total Income - Total Expense + Transfer In - Transfer Out`).
+- **`v_monthly_transaction_summary`**: Ringkasan total pemasukan, pengeluaran, dan *net cashflow* bulanan.
 
 ---
 
 ## ⚙️ Cara Menjalankan Migrasi Database
 
-1. Buka dashboard **Neon PostgreSQL** Anda dan buat project baru (misal: `rangki`).
-2. Jalankan isi file **`migration.sql`** melalui SQL Editor di Neon atau lewat CLI PostgreSQL:
+1. Buka dashboard **Neon PostgreSQL** Anda dan buat project baru.
+2. Jalankan file **`migration.sql`** melalui SQL Editor Neon atau lewat CLI:
    ```bash
    psql "postgresql://user:password@host/rangki?sslmode=require" -f migration.sql
    ```
-3. Impor workflow n8n Anda dan hubungkan ke credentials PostgreSQL dan Telegram Bot yang sesuai.
+3. Impor workflow `RANGKI.json` ke dalam instance **n8n** Anda dan hubungkan credentials PostgreSQL serta Telegram Bot.
 
 ---
 
 ## 🔑 Environment Variables & Credentials n8n
 
-Untuk menjalankan workflow n8n RANGKI, pastikan Anda telah menyiapkan dan mengkonfigurasi kredensial / environment berikut pada n8n Credentials Manager:
-
-1. **Telegram Bot Token**
-   - Dapatkan token bot melalui [@BotFather](https://t.me/BotFather) di Telegram.
-   - Digunakan pada *Telegram Trigger* dan node *Telegram Node* untuk mengirim pesan, menu, dan inline keyboard.
-
-2. **Google Gemini API Key**
-   - Dapatkan API Key melalui [Google AI Studio](https://aistudio.google.com/).
-   - Digunakan pada node AI / HTTP Request di n8n untuk pemrosesan NLP (Intent Classification, ekstraksi nominal, kategori, tanggal, serta OCR struk / STT suara).
-
-3. **PostgreSQL Connection (Neon Database)**
-   - Host, Port (`5432`), Database Name (`rangki`), User, dan Password.
-   - Diperlukan untuk seluruh node *Postgres* di n8n dalam membaca, menyimpan, dan memperbarui data transaksi serta saldo.
+1. **Telegram Bot Token** (dari [@BotFather](https://t.me/BotFather))
+2. **Google Gemini API Key** (dari [Google AI Studio](https://aistudio.google.com/))
+3. **PostgreSQL Connection** (Neon Database)
